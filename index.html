@@ -9856,4 +9856,4 @@ window.mapSched=function(){
  while(MU.t<AC.currentTime+.4){const st=MU.step%16,bar=Math.floor(MU.step/16)%8;try{T[1](st,bar,MU.t,sp,night)}catch(e){window.__musErr=String(e)}MU.t+=sp;MU.step++}
  return true};
 })();
-</script><script src="fi-cloud.js"></script></body></html>
+</script><script>/* fi_resume: on a reload in the same tab (iOS memory reload, pull-to-refresh, cloud load), skip the title cutscene and go straight back to the saved game */(function(){try{var st=document.createElement("style");st.textContent="html,body{overscroll-behavior:none}";document.head.appendChild(st)}catch(e){}try{var ss=sessionStorage,K="fi_run",ls=localStorage;if(ss.getItem(K)==="1"&&ls.getItem("farmgame_save_v1")&&ls.getItem("farm_look_v1")){var b=document.querySelector("#intro .skip");if(b)b.click()}var t=setInterval(function(){if(!window.INTRO_ON&&!document.getElementById("intro")){try{ss.setItem(K,"1")}catch(e){}clearInterval(t)}},2000)}catch(e){}})();</script><script src="fi-cloud.js"></script></body></html>
