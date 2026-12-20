@@ -7070,7 +7070,7 @@ function packSave(){return JSON.stringify({v:1,S:S,day:day,tm:tm,ZD:ZD,P:FM.P,w:
 function applySave(o){const st=o.S;S.stocks.forEach((s,i)=>{const a=st.stocks&&st.stocks[i];if(a){s.own=a.own||0;s.cost=a.cost||0;if(Array.isArray(a.h)&&a.h.length>5){s.h=a.h;if(!(s.frac&&s.ix?false:s.frac))s.p=a.p}}});
  Object.keys(st).forEach(k=>{if(k!=="stocks")S[k]=st[k]});if(!st.lvgV2){S.lvgV2=1;S.lvg=0;if(S.ltax>0){S.tax=Math.max(0,Math.round((S.tax-S.ltax)*100)/100);S.ltax=0;if(!(S.tax>0)){S.tax=0;S.tdue=0}}}if(typeof o.day==="number")day=o.day;if(typeof o.tm==="number")tm=o.tm;
  if(Array.isArray(o.ZD))o.ZD.forEach((v,i)=>ZD[i]=v);if(o.P){FM.P=o.P}if(o.w!=null)FM.water=o.w;if(o.qb){QBS.best=o.qb.best||0;QBS.paid=o.qb.paid||0;QBS.day=o.qb.day||0}}
-var SAVEOK=-1;function saveNow(){try{localStorage.setItem(SKEY,packSave());SAVEOK=1;return 1}catch(e){SAVEOK=0;return 0}}
+var SAVEOK=-1;function saveNow(){if(!window.__fiLd)return 0;try{localStorage.setItem(SKEY,packSave());SAVEOK=1;return 1}catch(e){SAVEOK=0;return 0}}
 function loadSaved(){try{const t=localStorage.getItem(SKEY);if(!t)return 0;applySave(JSON.parse(t));return 1}catch(e){return 0}}
 
 // ================= LOANS =================
@@ -7232,7 +7232,7 @@ function smCopy(){const c=expCode();(navigator.clipboard?navigator.clipboard.wri
 function smImp(){fiBox("วางรหัสเซฟที่นี่","",c=>{if(c&&c.trim())impCode(c)},"โหลดเซฟ")}
 function smReset(){if(!window.__rstArm||Date.now()-window.__rstArm>4000){window.__rstArm=Date.now();toast("กด \"เริ่มใหม่\" อีกครั้งภายใน 4 วินาที เพื่อยืนยันลบเซฟทั้งหมด");return}window.__rstArm=0;{try{localStorage.removeItem(SKEY);localStorage.removeItem("farm_look_v1")}catch(e){}SKOFF=1;location.reload()}}
 var SKOFF=0;
-setTimeout(()=>{if(loadSaved()){try{render();upd()}catch(e){}toast("โหลดเซฟล่าสุดแล้ว")}setInterval(()=>{if(!SKOFF)saveNow()},5000)},300);
+/* fi_loadfix */(function(){function go(){setTimeout(()=>{let had=null;try{had=localStorage.getItem(SKEY)}catch(e){}const ok=loadSaved();if(!ok&&had){toast("โหลดเซฟไม่สำเร็จ เกมจะไม่บันทึกทับเซฟเดิม ลองปิดแล้วเปิดเกมใหม่");return}window.__fiLd=1;if(ok){try{render();upd()}catch(e){}toast("โหลดเซฟล่าสุดแล้ว")}setInterval(()=>{if(!SKOFF)saveNow()},5000)},300)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 addEventListener("pagehide",()=>{if(!SKOFF)saveNow()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&!SKOFF)saveNow()});
 
 
