@@ -1,5 +1,0 @@
-<!doctype html><meta charset=utf-8><title>m1 check</title><body><pre id=o>running</pre><script src="m1-data.js"></script><script>
-var exp={"0": 899580, "2": 27650, "3": 73276, "11": 115775, "12": 24519, "13": 48071, "14": 872152, "15": 926388, "125": 215516, "126": 151472, "127": 69760, "128": 33248, "129": 90708, "130": 55124, "131": 352808, "132": 404476, "133": 522788, "134": 108088, "135": 22440, "136": 103804, "137": 30556, "146": 2358412, "147": 2786016, "148": 188223, "149": 680716, "150": 692860, "151": 703340, "152": 854584, "153": 27732, "154": 26512, "155": 26259, "156": 42391, "157": 34951, "158": 20299, "159": 23895},out=[],ok=0,bad=0;for(var k in exp){var v=__FDget(+k);if(v.length===exp[k]){ok++}else{bad++;out.push(k+": got "+v.length+" want "+exp[k])}}
-__FDlazy(window,"TESTX",0);var t=window.TESTX.length===exp[0];window.TESTX="set";var s=window.TESTX==="set";
-var eager=window.__FD.filter(function(x){return typeof x==="string"}).length;
-document.getElementById("o").textContent="lazy files ok "+ok+" bad "+bad+" | lazy prop "+t+" | set "+s+" | eager strings "+eager+"\n"+out.join("\n");</script>
