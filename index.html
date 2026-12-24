@@ -5955,7 +5955,7 @@ addEventListener("pointerdown",e=>{LX=e.clientX;LY=e.clientY},true);
 function cry(){const e=$("cry");e.classList.remove("on");void e.offsetWidth;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2300)}
 function fx(txt,col,c){const d=document.createElement("div");d.className="ft";d.textContent=txt;d.style.left=(c?innerWidth/2:LX)+"px";d.style.top=(c?innerHeight/3:LY-10)+"px";d.style.color=col;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
 // ---- BTC / ETH / gold ----
-function buyA(i,amt){const s=S.stocks[i];if(S.money<amt)return toast("เงินไม่พอ");S.money-=amt;s.own+=amt/s.p;s.cost+=amt;S.q.buy=1;fx("-$"+amt,"#ff9a9a");render()}
+function buyA(i,amt){const s=S.stocks[i];if(S.money<amt)return toast("เงินไม่พอ");S.money-=amt;s.own+=amt/s.p;s.cost+=amt;s.nb=(s.nb||0)+1;S.q.buy=1;fx("-$"+amt,"#ff9a9a");render()}
 function sellA(i,fr){const s=S.stocks[i];if(!s.own)return;fr=Math.min(fr,(s.own-lockedS(i))/s.own);if(!(fr>1e-9))return toast("สินทรัพย์นี้ถูกใช้ค้ำสถานะอยู่ ปิดสถานะหรือถอนการค้ำก่อน");if(!colGuard(s.own*Math.min(1,fr)*s.p*SLTV[i]))return;const q=s.own*fr,amt=q*s.p,a=s.cost/s.own,g=(s.p-a)*q;S.money+=amt;S.real+=g;s.cost-=a*q;s.own-=q;if(fr>=1||s.own*s.p<.01){s.own=0;s.cost=0}toast((g>=0?"กำไร ":"ขาดทุน ")+sg(g));(g>=0?win():playSound("lose.mp3"));fx(sg(g),col(g));render()}
 function fracCard(s,i){return"<div class='card'><div class='row'><b>"+s.n+"</b><b id='st"+i+"'></b></div><div class='mut'>ราคาต่อ 1 "+s.unit+" (USD) | <span id='lv"+i+"'></span></div><div id='ch"+i+"'></div><div class='mut' id='pl"+i+"' style='margin:4px 0'></div><div class='row'><button class='p' onclick='buyA("+i+",10)'>ซื้อ $10</button><button class='p' onclick='buyA("+i+",100)'>ซื้อ $100</button><button class='r' onclick='sellA("+i+",.5)'>ขายครึ่ง</button><button class='r' onclick='sellA("+i+",1)'>ขายทั้งหมด</button></div><div class='mut'>ถือ <span id='qty"+i+"'></span></div></div>"}
 const API="https://api.coingecko.com/api/v3";let LT=0,FAIL=0,OT=0;
@@ -6012,7 +6012,7 @@ function sell(n){n=Math.min(n,S.veg);if(!n)return toast("ไม่มีผั�
 function buySeed(n){const c=3*n;if(S.money<c)return toast("เงินไม่พอ");S.money-=c;S.seeds+=n;render()}
 function dep(n){n=Math.min(n,S.money);S.money-=n;S.bank+=n;render()}
 function wd(n){n=Math.min(n,S.bank);S.bank-=n;S.money+=n;render()}
-function buyS(i,n){n=n||1;const s=S.stocks[i],c=s.p*n;if(S.money<c)return toast("เงินไม่พอ");S.money-=c;s.own+=n;s.cost+=c;S.q.buy=1;fx("-"+f(c),"#ff9a9a");render()}
+function buyS(i,n){n=n||1;const s=S.stocks[i],c=s.p*n;if(S.money<c)return toast("เงินไม่พอ");S.money-=c;s.own+=n;s.cost+=c;s.nb=(s.nb||0)+1;S.q.buy=1;fx("-"+f(c),"#ff9a9a");render()}
 function sellS(i,n){const s=S.stocks[i];n=Math.min(n||1,s.own-lockedS(i));if(!(n>1e-9))return toast(lockedS(i)>0?"หุ้นนี้ถูกใช้ค้ำสถานะอยู่ ปิดสถานะหรือถอนการค้ำก่อน":"ไม่มีให้ขาย");if(!colGuard(s.p*n*SLTV[i]))return;const a=s.cost/s.own,g=(s.p-a)*n;S.money+=s.p*n;S.real+=g;s.cost-=a*n;s.own-=n;if(!s.own)s.cost=0;toast((g>=0?"กำไร ":"ขาดทุน ")+sg(g));(g>=0?win():playSound("lose.mp3"));fx(sg(g),col(g));render()}
 function buyH(){if(S.money<S.housePrice)return toast("เงินไม่พอ");S.money-=S.housePrice;S.houses++;S.hcost+=S.housePrice;S.q.buy=1;render()}
 function sellH(){if(!S.houses)return;const a=S.hcost/S.houses;S.houses--;S.hcost-=a;S.money+=S.housePrice;S.real+=S.housePrice-a;if(!S.houses)S.hcost=0;(S.housePrice>=a?win():playSound("lose.mp3"));fx(sg(S.housePrice-a),col(S.housePrice-a));render()}
@@ -7725,7 +7725,7 @@ function btsAlight(){const y=window.RIDE_LN==="y",T=y?G3.city.bts.ytrain():G3.ci
  btsFade(()=>{const b=BT(),nf=G3.city.bts.stn(i);window.BTS_RIDE=0;G3.city.bts.ride(0);window.ONDECK=i;G3.city.bts.deck(i);G3.city.bts.hy(nf.hy);const a=nearest(tM(nf.ald[0]),tM(nf.ald[1]));HR.x=a[0];HR.y=a[1];HR.path=[];G3.city.jump(HR.x,HR.y);
   if(y){b.yq=(b.yq||0)|(1<<(i-10));b.ym=(b.ym||0)|(1<<(i-10))}if(i!==btsFrom){if(y)b.yr=(b.yr||0)+1;else{b.rides=(b.rides||0)+1;if(i===2)b.asoke=1}}toast("🚉 ถึงสถานี"+snm(i)+"แล้ว")})}
 function forceAlight(){try{if(window.BTS_RIDE){window.BTS_RIDE=0;G3.city.bts.ride(0)}window.ONDECK=-1;G3.city.bts.hy(0);G3.city.bts.deck(null);const a=nearest(HR.x,HR.y);HR.x=a[0];HR.y=a[1];HR.path=[];HR.v=0;G3.city.jump(HR.x,HR.y)}catch(e){console.error(e)}}window.forceAlight=forceAlight;function btsXfer(){const i=window.ONDECK;if(btsBusy||i<0||window.BTS_RIDE)return;const to=isY(i)?G3.city.bts.stn(i).bi:(i===0?10:i===2?13:-1);if(to==null||to<0)return;
- btsFade(()=>{const nf=G3.city.bts.stn(to),b=BT();window.ONDECK=to;G3.city.bts.deck(to);G3.city.bts.hy(nf.hy);const p=isY(to)?nf.lift:nf.xa,a=nearest(tM(p[0]),tM(p[1]));HR.x=a[0];HR.y=a[1];HR.path=[];G3.city.jump(HR.x,HR.y);b.xf=1;toast("🛗 เปลี่ยนสาย → "+(isY(to)?"สายสีเหลือง":"BTS")+" สถานี"+snm(to))})}
+ btsFade(()=>{const nf=G3.city.bts.stn(to),b=BT();window.ONDECK=to;G3.city.bts.deck(to);G3.city.bts.hy(nf.hy);const p=isY(to)?nf.lift:nf.xa,a=nearest(tM(p[0]),tM(p[1]));HR.x=a[0];HR.y=a[1];HR.path=[];G3.city.jump(HR.x,HR.y);b.xf=(b.xf||0)+1;toast("🛗 เปลี่ยนสาย → "+(isY(to)?"สายสีเหลือง":"BTS")+" สถานี"+snm(to))})}
 function btsRideTick(){const T=window.RIDE_LN==="y"?G3.city.bts.ytrain():G3.city.bts.train();HR.x=T.x;HR.y=T.y;HR.v=0;HR.path=[];HR.stun=0}
 function btsPickup(){const b=BT();if(b.q<2||b.pk>=0||window.ONDECK<0||window.ONDECK>2||window.ONDECK===1)return;b.pk=window.ONDECK;toast("📦 รับพัสดุแล้ว! นั่งรถไฟฟ้าไปส่งที่สถานี"+BTSN[b.pk===0?2:0])}
 function btsDeliver(){const b=BT();if(b.pk<0||window.ONDECK!==(b.pk===0?2:0))return;const r=80+Math.floor(Math.random()*41);b.pk=-1;b.dl=(b.dl||0)+1;S.money+=r;try{coin()}catch(e){}toast("📦 ส่งพัสดุสำเร็จ! รับ $"+r)}
@@ -7751,7 +7751,7 @@ function btsAuto(){const b=BT();if(window.BTS_RIDE){const y=window.RIDE_LN==="y"
 window.ymq=function(){return ymc(BT().yq||0)};
 function clAct(){try{const c=window.__qa&&window.__qa.csOf?window.__qa.csOf("city"):null;return !!c&&!c[9]}catch(e){return false}}
 function btsPickupC(){const b=BT();if(!clAct()||b.cp||window.ONDECK!==1)return;b.cp=1;b.cpy=0;toast("รับพัสดุแล้ว! นั่งรถไฟฟ้าไปเปลี่ยนสายที่สยามหรืออโศก แล้วไปส่งที่สถานีสายสีเหลืองตลาดหุ้น")}
-function btsDeliverC(){const b=BT();if(!b.cp||window.ONDECK!==15)return;if(!b.cpy)return toast("ต้องนั่งรถไฟฟ้าสายสีเหลืองมาถึงสถานีนี้ก่อนจึงส่งพัสดุได้");b.cp=0;b.cpy=0;try{window.QC("cl_dl")}catch(e){}try{coin()}catch(e){}toast("ส่งพัสดุที่ตลาดหุ้นสำเร็จ!")}
+function btsDeliverC(){const b=BT();if(!b.cp||window.ONDECK!==15)return;if(!b.cpy)return toast("ต้องนั่งรถไฟฟ้าสายสีเหลืองมาถึงสถานีนี้ก่อนจึงส่งพัสดุได้");b.cp=0;b.cpy=0;try{window.QC("cl_dl");window.QC("dl")}catch(e){}try{coin()}catch(e){}toast("ส่งพัสดุที่ตลาดหุ้นสำเร็จ!")}
 window.btsAutoX=function(mode){if(window.RAILAUTO)return RAILAUTO.start(mode==="y"?"y":"d");const b=BT(),i=window.ONDECK;
  if(mode==="y"){if(window.BTS_RIDE)return toast(window.RIDE_LN==="y"?"นั่งต่อรอบเมือง ผ่านแล้ว "+ymc(b.yq||0)+"/6 สถานี":"นั่งไปลงที่สยามหรืออโศก แล้วลงไปต่อสายสีเหลือง");
   if(i>=0)return toast(isY(i)?"รอรถสายสีเหลือง แล้วกด ขึ้นรถ ผ่านแล้ว "+ymc(b.yq||0)+"/6 สถานี":"กด ลงไปต่อสายสีเหลือง ที่ลิฟต์ปลายชานชาลา (สยาม/อโศก)");return goSpot(CSP.ylw_0)}
@@ -7780,6 +7780,7 @@ setInterval(()=>{try{
    if(i<3&&b.q>=2&&b.pk>=0&&i===(b.pk===0?2:0))items.push(btsBtn("📦 ส่งพัสดุ","o",btsDeliver));if(i===1&&clAct()&&!b.cp)items.push(btsBtn("รับพัสดุ (ไปส่งตลาดหุ้น สายสีเหลือง)","o",btsPickupC));if(i===15&&b.cp)items.push(btsBtn("ส่งพัสดุที่ตลาดหุ้น","o",btsDeliverC));
    items.push(btsBtn("🪜 ลงไปชั้นล่าง","",()=>{const sp=btsDeckSpot(i);if(Math.hypot(HR.x-sp.sx,HR.y-sp.sy)<26&&!HR.path.length)btsDescend();else goSpot(sp)}))}
   else{for(const k of["bts_siam","bts_chidlom","bts_asoke","ylw_0","ylw_1","ylw_2","ylw_3","ylw_4","ylw_5"]){const sp=CSP[k];if(sp&&Math.hypot(HR.x-sp.sx,HR.y-sp.sy)<7*G3.MU){const i=sp.bts;items.push(btsBtn((isY(i)?"🪜 ขึ้นสถานีสายสีเหลือง ":"🪜 ขึ้นสถานี BTS ")+snm(i),"",()=>btsClimb(i)));const e=lnE(i);items.push({k:(isY(i)?"🚝 ":"🚆 ")+(e<0?"มีรถจอดอยู่":"ขบวนถัดไปอีก "+Math.ceil(e)+" วิ"),cls:"btsp"});break}}}}
+ {const L=on&&items.length&&window.__life,P=L&&S.life&&S.life.pcl;if(P)items.unshift({k:"พัสดุในมือ: ส่งที่ "+L.stName(P.to)+(L.C("r_bts")+L.C("r_yel")>P.rb?"":" (ต้องนั่งรถไฟไปส่ง)"),cls:"btsp"})}
  const key=items.map(x=>x.k).join("|");
  if(key!==btsKey){btsKey=key;btsUI.innerHTML="";items.forEach(x=>{const d=document.createElement(x.btn?"button":"div");d.className=x.btn?"btsb "+(x.cls||""):"btsp";d.textContent=x.k;if(x.btn)d.addEventListener("click",e=>{e.stopPropagation();x.fn()});btsUI.appendChild(d)});btsUI.style.display=items.length?"flex":"none"}
  }catch(e){}},250);
@@ -8636,7 +8637,7 @@ function ywGold(){const s=S.stocks[5],p=s.p,ba=p*1.01,sa=p*.99,own=s.own,avg=own
   "<div class='sec'>ซื้อทอง</div><div class='g'><button class='b' data-b='100'>$100</button><button class='b' data-b='1000'>$1,000</button><button class='b' data-b='10000'>$10,000</button><button class='b' data-b='all'>ทั้งหมด</button></div>"+
   "<div class='sec'>ขายทอง</div><div class='g3'><button class='b s' data-s='.25' "+(free>1e-9?"":"disabled")+">25%</button><button class='b s' data-s='.5' "+(free>1e-9?"":"disabled")+">50%</button><button class='b s' data-s='1' "+(free>1e-9?"":"disabled")+">ทั้งหมด</button></div>"+
   "<div class='mut' style='margin-top:8px'>ทองคือสินทรัพย์หลบภัย มักนิ่งกว่าหุ้นและคริปโตตอนตลาดตื่นตระหนก</div>");
- ywm.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{let c=b.dataset.b==="all"?S.money:+b.dataset.b;c=Math.min(c,S.money);if(c<1)return toast("เงินไม่พอ");const oz=c/ba;S.money-=c;s.own+=oz;s.cost+=c;S.q.buy=1;try{coin()}catch(e){}toast("ซื้อทอง "+oz.toFixed(4)+" ออนซ์ ราคา "+money(c));ywUpd();ywGold()});
+ ywm.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{let c=b.dataset.b==="all"?S.money:+b.dataset.b;c=Math.min(c,S.money);if(c<1)return toast("เงินไม่พอ");const oz=c/ba;S.money-=c;s.own+=oz;s.cost+=c;s.nb=(s.nb||0)+1;S.q.buy=1;try{coin()}catch(e){}toast("ซื้อทอง "+oz.toFixed(4)+" ออนซ์ ราคา "+money(c));ywUpd();ywGold()});
  ywm.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const n=Math.min(free*(+b.dataset.s),free);if(!(n>1e-9))return;if(typeof colGuard==="function"&&typeof SLTV!=="undefined"&&!colGuard(p*n*SLTV[5]))return;const a=s.cost/s.own,got=n*sa,g=got-a*n;S.money+=got;S.real+=g;s.cost-=a*n;s.own-=n;if(s.own<1e-9){s.own=0;s.cost=0}toast((g>=0?"ขายทอง กำไร ":"ขายทอง ขาดทุน ")+sg(g));(g>=0?win():playSound("lose.mp3"));ywUpd();ywGold()})}
 /* ---- own business ---- */
 function ywBiz(){const rows=BZ.map((t,i)=>{const b=S.biz.find(x=>x.k===i);const roi=t.pf/t.cost*100;
@@ -8659,8 +8660,8 @@ function ywMkt(){const rows=GD.map((g,i)=>{const p=S.gp[i],y=S.gp0[i]||p,d=(p-y)
  const inv=goodsVal();
  ywShell(IC.crate,"ตลาดค้าส่งเยาวราช","批發市場 · ซื้อถูกขายแพง ราคาเปลี่ยนทุกวัน",
   "<div class='cd2'><div class='t'><div class='row'><span>มูลค่าสินค้าในคลัง</span><b>"+money(inv)+"</b></div><div class='mut'>ซื้อตอนราคาต่ำกว่าปกติ ขายตอนราคาสูง ส่วนต่าง 2% ทั้งสองฝั่งเป็นค่าธรรมเนียมตลาด ราคาจะเด้งกลับสู่ค่าเฉลี่ยในระยะยาว</div></div></div>"+rows);
- ywm.querySelectorAll("[data-gb]").forEach(b=>b.onclick=()=>{const[i,n]=b.dataset.gb.split(",").map(Number),p=S.gp[i]*1.02,c=p*n;if(S.money<c)return toast("เงินไม่พอ");S.money-=c;const o=S.goods[i];o.n+=n;o.c+=c;try{coin()}catch(e){}ywUpd();ywMkt()});
- ywm.querySelectorAll("[data-gs]").forEach(b=>{b.onclick=()=>{const a=b.dataset.gs.split(","),i=+a[0],o=S.goods[i],n=a[1]==="all"?o.n:Math.min(+a[1],o.n);if(n<1)return;const sa=S.gp[i]*.98,got=sa*n,av=o.c/o.n,g=got-av*n;S.money+=got;S.real+=g;o.c-=av*n;o.n-=n;if(o.n<=0){o.n=0;o.c=0}toast((g>=0?"ขายสินค้า กำไร ":"ขายสินค้า ขาดทุน ")+sg(g));(g>=0?win():playSound("lose.mp3"));ywUpd();ywMkt()}})}
+ ywm.querySelectorAll("[data-gb]").forEach(b=>b.onclick=()=>{const[i,n]=b.dataset.gb.split(",").map(Number),p=S.gp[i]*1.02,c=p*n;if(S.money<c)return toast("เงินไม่พอ");S.money-=c;const o=S.goods[i];o.n+=n;o.c+=c;window.QC&&QC("goods");try{coin()}catch(e){}ywUpd();ywMkt()});
+ ywm.querySelectorAll("[data-gs]").forEach(b=>{b.onclick=()=>{const a=b.dataset.gs.split(","),i=+a[0],o=S.goods[i],n=a[1]==="all"?o.n:Math.min(+a[1],o.n);if(n<1)return;window.QC&&QC("goods");const sa=S.gp[i]*.98,got=sa*n,av=o.c/o.n,g=got-av*n;S.money+=got;S.real+=g;o.c-=av*n;o.n-=n;if(o.n<=0){o.n=0;o.c=0}toast((g>=0?"ขายสินค้า กำไร ":"ขายสินค้า ขาดทุน ")+sg(g));(g>=0?win():playSound("lose.mp3"));ywUpd();ywMkt()}})}
 /* ---- street food ---- */
 function ywFood(){const M=[{n:"ข้าวมันไก่",z:"海南雞飯",c:8,e:35},{n:"ก๋วยเตี๋ยวหมูแดง",z:"燒腩麵",c:12,e:50},{n:"ติ่มซำชุดใหญ่",z:"點心拼盤",c:20,e:70}];
  ywShell(IC.food,"อาหารริมทางเยาวราช","街頭小食 · เติมพลังงานให้กลับมาลุยต่อ",
@@ -8801,13 +8802,13 @@ const DP=[
  {id:"d_dca",t:"DCA หุ้น: ซื้อหุ้นตัวเดิมสะสมในวันนี้ 1 ครั้ง",k:"dca",n:1,r:180,x:15,need:()=>QM().vis.city}];
 /* ---------- special quest templates ---------- */
 const SPT=[
- {id:"parcel",t:"พัสดุปริศนา",d:"นำพัสดุไปส่งภายในเวลา ส่งงานส่งของให้สำเร็จ 1 ครั้ง",k:"jobs",n:1,hr:10,r:420,x:40,need:()=>1},
+ {id:"parcel",t:"พัสดุปริศนา",d:"นำพัสดุไปส่งภายในเวลา ส่งงานส่งของให้สำเร็จ 1 ครั้ง",k:"jobs",n:1,hr:36,r:420,x:40,need:()=>1},
  {id:"debt",t:"หนี้ก้อนโต",d:"ลุงสมชายเดือดร้อนเรื่องหนี้ ช่วยจ่ายให้ $300 ก่อนถึงกำหนด (ได้คืนพร้อมน้ำใจ)",pay:300,hr:48,r:520,x:60,need:()=>S.money>=300},
- {id:"treasure",t:"สมบัติใต้ทะเล",d:"ตกปลาให้ได้ 3 ตัวเพื่อหาเบาะแสสมบัติที่ชายหาด",k:"fish",n:3,hr:30,r:700,x:70,need:()=>QM().vis.beach},
- {id:"insider",t:"ข่าววงใน",d:"NPC บอกข่าวหุ้นตัวหนึ่ง ซื้อหุ้นให้ได้อย่างน้อย 1 ครั้งและถือข้ามวัน ถ้ากำไรได้โบนัส",k:"buy_stock",n:1,hr:20,r:500,x:50,need:()=>1},
+ {id:"treasure",t:"สมบัติใต้ทะเล",d:"ตกปลาให้ได้ 3 ตัวเพื่อหาเบาะแสสมบัติที่ชายหาด",k:"fish",n:3,hr:96,r:700,x:70,need:()=>QM().vis.beach},
+ {id:"insider",t:"ข่าววงใน",d:"NPC บอกข่าวหุ้นตัวหนึ่ง ซื้อหุ้นให้ได้อย่างน้อย 1 ครั้งและถือข้ามวัน ถ้ากำไรได้โบนัส",k:"buy_stock",n:1,hr:48,r:500,x:50,need:()=>1},
  {id:"chase",t:"หนีการไล่ล่า",d:"รับส่งผู้โดยสารด้วยรถให้สำเร็จ 1 ครั้งโดยไม่ถูกตำรวจจับ",k:"taxi",n:1,hr:14,r:550,x:55,need:()=>false},
- {id:"brk",t:"รถไฟฟ้าขัดข้อง",d:"BTS ขัดข้อง ไปให้ถึงจุดหมายด้วยเส้นทางอื่น ใช้รถไฟใต้ดินท่าน้ำ–เยาวราช 1 ครั้ง",k:"sub",n:1,hr:16,r:650,x:60,need:()=>QM().vis.city},
- {id:"rush",t:"พัสดุเร่งด่วน",d:"ส่งพัสดุข้ามฝั่งเมือง เลือกรถยนต์หรือรถไฟฟ้า ส่งสำเร็จ 1 ครั้ง (รถยนต์หรือ BTS)",k:"jobs",n:1,k2:"dl",hr:8,r:600,x:60,need:()=>QM().vis.city}];
+ {id:"brk",t:"รถไฟฟ้าขัดข้อง",d:"BTS ขัดข้อง ไปให้ถึงจุดหมายด้วยเส้นทางอื่น ใช้รถไฟใต้ดินท่าน้ำ–เยาวราช 1 ครั้ง",k:"sub",n:1,hr:72,r:650,x:60,need:()=>QM().vis.city},
+ {id:"rush",t:"พัสดุเร่งด่วน",d:"ส่งพัสดุข้ามฝั่งเมือง เลือกรถยนต์หรือรถไฟฟ้า ส่งสำเร็จ 1 ครั้ง (รถยนต์หรือ BTS)",k:"jobs",n:1,k2:"dl",hr:48,r:600,x:60,need:()=>QM().vis.city}];
 /* ---------- time ---------- */
 const nowH=()=>day*24+tm;
 /* ---------- progress ---------- */
@@ -8826,21 +8827,21 @@ function poll(){try{const q=QM(),m=curMap();
  let d;
  if((d=dv("hv",S.hv||0))>0)QC("harv",d);
  const sq=S.q?S.q.sell:0;if((d=dv("sell",sq))>0)QC("sold",d);
- S.stocks.forEach((s,i)=>{const own=s.own||0,dd=dv("own"+i,own),dr=dv("real"+i,S.real||0);if(i>=0&&dd>1e-9){const c=isBtc(s)?"btc":isGold(s)?"gold":"stock";QC("buy_"+c);QC("buys");if(c==="stock"){const q2=QM();q2.dca=q2.dca||{};const l2=q2.dca[i];if(l2!==day)QC("dca");q2.dca[i]=day}}
+ S.stocks.forEach((s,i)=>{const own=s.own||0,dd=dv("own"+i,own),dr=dv("real"+i,S.real||0),nb=dv("nb"+i,s.nb||0);if(i>=0&&(dd>1e-9||nb>0)){const c=isBtc(s)?"btc":isGold(s)?"gold":"stock";QC("buy_"+c,Math.max(1,nb));QC("buys",Math.max(1,nb));if(c==="stock"){const q2=QM();q2.dca=q2.dca||{};const l2=q2.dca[i];if(l2!==day)QC("dca");q2.dca[i]=day}}
   });
  {const dr=dv("realT",S.real||0);S.stocks.forEach((s,i)=>{const dd=LAST["ow"+i]!=null?(s.own||0)-LAST["ow"+i]:0;LAST["ow"+i]=s.own||0;if(dd<-1e-9&&dr>0.01){QC("win_"+(isBtc(s)?"btc":isGold(s)?"gold":"stock"))}})}
  if((d=dv("pr",S.pr.length))>0)QC("prop",d);if((d=dv("lvg",S.lvg||0))>0.001)QC("lvgwin");
- {const bd=dv("bkb",S.bank||0),mm=LAST.mon2!=null?S.money-LAST.mon2:0;LAST.mon2=S.money;if(bd>0.5&&mm<=-bd*.9)QC("dep")}
- {const md=LAST.mon!=null?S.money-LAST.mon:0;d=dv("loan",S.loan||0);if(d>0.5&&md>=d*.9)QC("loan");else if(d<-0.5)QC("repay");LAST.mon=S.money}
+ {const bd=dv("bkb",S.bank||0)-dv("bki",S.intTot||0);if(bd>0.5)QC("dep")}
+ {d=dv("loan",S.loan||0)-dv("loani",S.loanInt||0);if(d>0.5)QC("loan");else if(d<-0.5)QC("repay")}
  if((d=dv("taxp",S.taxPaid||0))>0)QC("tax");
- if((d=dv("jobs",S.jobs?S.jobs.n:0))>0){QC("jobs",d);QC("jobs_"+m,d);QC("help",d)}
+ if((d=dv("jobs",S.jobTot||0))>0){QC("jobs",d);QC("jobs_"+m,d);QC("help",d)}
  if((d=dv("taxi",S.taxiN||0))>0)QC("taxi",d);
  try{if((d=dv("fish",FS().caught||0))>0)QC("fish",d);if((d=dv("fsale",FS().sales||0))>0)QC("fishsale",d)}catch(e){}
  try{const T=(window.BTS_RIDE&&window.RIDE_LN==="y")?G3.city.bts.ytrain():null,dk=T?T.dk:-1;if(dk>=0&&LAST.ydk!==dk&&q.dly&&dk===q.dly.stn)QC("ystn");LAST.ydk=dk}catch(e){}
  
  if(S.biz&&(d=dv("biz",S.biz.length))>0)QC("bizb",d);
- if(S.goods){const g=S.goods.reduce((a,o)=>a+(o.n||0),0)+(S.gp?0:0);if((d=dv("gd",g))!==0&&Math.abs(d)>=1)QC("goods")}
- const b=rail();if((d=dv("rides",b.rides||0))>0)QC("r_bts",d);if((d=dv("yr",b.yr||0))>0)QC("r_yel",d);if((d=dv("xf",b.xf||0))>0)QC("r_xf",d);if((d=dv("dl",b.dl||0))>0)QC("r_dl",d);
+
+ const b=rail();if((d=dv("rides",b.rides||0))>0)QC("r_bts",d);if((d=dv("yr",b.yr||0))>0)QC("r_yel",d);if((d=dv("xf",b.xf||0))>0)QC("r_xf",d);if((d=dv("dl",b.dl||0))>0){QC("r_dl",d);QC("dl",d)}
  if(lastDay!==day){if(lastDay!=null){if(S.pr.length>0)QC("rent");specialRoll()}lastDay=day}dailyRoll()
  specialEval();
 }catch(e){}}
@@ -8849,7 +8850,7 @@ DP.length=0;
 let MQ0=null;
 function mScale(){try{if(!MQ0){MQ0={};Object.keys(MQ).forEach(m=>MQ0[m]=MQ[m].map(s=>Object.assign({},s)))}const t=dTier(),NM=[1,1,2,2,3,3],RM=[1,1.5,2.5,4,6,10],RW=[1,2,4,8,16,32];let w=0;try{w=worth()}catch(e){}QM().tier=t;
  Object.keys(MQ0).forEach(m=>MQ0[m].forEach((b,i)=>{const s=Object.assign({},b);s.r=Math.round(b.r*RM[t]);const ft=b.f?String(b.f):"";
-  if(b.k&&!b.f){s.n=Math.max(1,Math.round(b.n*NM[t]));if(s.n!==b.n&&b.d)s.d=String(b.d).replace(String(b.n),String(s.n))}
+  if(b.k&&!b.f){s.n=Math.max(1,Math.round(b.n*NM[t]));if(s.n!==b.n&&b.d){const d1=String(b.d).replace(new RegExp("(^|[^0-9])"+b.n+"(?![0-9])"),(x,p)=>p+s.n);s.d=d1!==String(b.d)?d1:b.d+" (รอบนี้ทำให้ครบ "+s.n+" ครั้ง)"}}
   else if(/worth\(\)|S\.money/.test(ft)){s.n=Math.max(Math.round(b.n*RW[t]),Math.ceil(w*1.25/1000)*1000);if(b.d)s.d=String(b.d).replace(/\$[\d,]+/,"$"+s.n.toLocaleString("en-US"))}
   MQ[m][i]=s}));
  if(t>0)setTimeout(()=>toast("เควสรอบใหม่ ระดับความยาก "+(t+1)+"/6 ตามสินทรัพย์ของคุณ"),1800)}catch(e){}}
@@ -8868,10 +8869,10 @@ function specialRoll(){const q=QM();q.sp=q.sp.filter(s=>!s.fin||nowH()-s.fin<24)
  const o={id:t.id,due:nowH()+t.hr,b:t.k?cv(t.k):0,b2:t.k2?cv(t.k2):0,acc:t.pay?0:1,p0:null};
  q.sp.push(o);toast("เควสพิเศษใหม่: "+t.t+" (ดูในสมุดเควส)");btnBadge()}
 function specialEval(){const q=QM(),h=nowH();q.sp.forEach(s=>{if(s.fin)return;const t=SPT.find(x=>x.id===s.id);if(!t)return;
- if(h>s.due){s.fin=h;s.res="fail";toast("เควสพิเศษหมดเวลา: "+t.t);return}
+ if(h>s.due&&!(t.id==="insider"&&s.p0)){s.fin=h;s.res="fail";toast("เควสพิเศษหมดเวลา: "+t.t);return}
  if(t.k&&s.acc){const ok=(cv(t.k)-s.b>=t.n)||(t.k2&&cv(t.k2)-s.b2>=1);
-  if(t.id==="insider"&&ok){if(s.p0==null){s.p0=1;s.day0=day;s.ai=lastBought();s.pp=S.stocks[s.ai]?S.stocks[s.ai].p:0}return}
-  if(ok){s.fin=h;s.res="ok";s.cl=0;toast("เควสพิเศษสำเร็จ: "+t.t+" รับรางวัลที่สมุดเควส")}}
+  if(t.id==="insider"&&ok){if(s.p0==null){s.p0=1;s.day0=day;s.ai=lastBought();s.pp=S.stocks[s.ai]?S.stocks[s.ai].p:0;toast("ข่าววงใน: ซื้อแล้ว ถือข้ามวันเพื่อรอดูผล");return}}
+  if(ok&&t.id!=="insider"){s.fin=h;s.res="ok";s.cl=0;toast("เควสพิเศษสำเร็จ: "+t.t+" รับรางวัลที่สมุดเควส")}}
  if(t.id==="insider"&&s.p0&&day>s.day0&&!s.fin){const st=S.stocks[s.ai];const up=st&&st.p>=s.pp;s.fin=h;s.res=up?"ok":"fail";s.cl=up?0:1;toast(up?"ข่าววงใน: ราคาขึ้นตามข่าว รับโบนัสได้ที่สมุดเควส":"ข่าววงใน: ราคาไม่ขึ้นตามข่าว ไม่ได้โบนัส")}})}
 function lastBought(){let bi=0,bt=-1;S.stocks.forEach((s,i)=>{if(LAST["own"+i]!=null&&s.own>0&&!isBtc(s)&&!isGold(s)&&(s.cost||0)>=bt){bt=s.cost;bi=i}});return bi}
 /* ---------- claim actions ---------- */
@@ -8941,7 +8942,7 @@ function tabRail(){const q=QM(),ci=q.cl.rail||0;let h="<div class='tip'>รถ�
 function qSel(v){const q=QM();if(v.slice(0,2)==="m:")return MQ[MAPSEL][+v.slice(2)];if(v==="c")return CM[q.cm||0];if(v==="r")return RQ[q.cl.rail||0];if(v.slice(0,2)==="s:"){const sp=(q.sp||[])[+v.slice(2)],tt=sp&&SPT.find(x=>x.id===sp.id);return tt&&tt.k?{k:tt.k}:null}return DP.find(x=>x.id===v.slice(2))}
 function ui(){btnBadge();if(!box.classList.contains("on"))return;const q=QM();
  const T=[["main","เควสหลัก"],["special","พิเศษ"],["cross","ข้ามแผนที่"],["rail","รถไฟฟ้า"]];
- box.innerHTML="<div class='qc'><div class='hd'>"+IC.book+"<div><h3>สมุดเควส</h3><small>ภารกิจและรางวัลในเกม</small></div><button class='bx' id='qx'>ปิด</button></div><div class='tabs'>"+T.map(t=>"<button data-t='"+t[0]+"' class='"+(TAB===t[0]?"on":"")+"'>"+t[1]+"</button>").join("")+"</div><div class='bd'>"+({main:tabMain,daily:tabDaily,special:tabSpecial,cross:tabCross,rail:tabRail}[TAB])()+"</div></div>";
+ const H="<div class='qc'><div class='hd'>"+IC.book+"<div><h3>สมุดเควส</h3><small>ภารกิจและรางวัลในเกม</small></div><button class='bx' id='qx'>ปิด</button></div><div class='tabs'>"+T.map(t=>"<button data-t='"+t[0]+"' class='"+(TAB===t[0]?"on":"")+"'>"+t[1]+"</button>").join("")+"</div><div class='bd'>"+({main:tabMain,daily:tabDaily,special:tabSpecial,cross:tabCross,rail:tabRail}[TAB])()+"</div></div>";if(box.__h===H&&box.firstChild)return;box.__h=H;box.innerHTML=H;
  const $$=s=>box.querySelectorAll(s);box.querySelector("#qx").onclick=close;
  $$("[data-t]").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;ui()});$$("[data-m]").forEach(b=>b.onclick=()=>{MAPSEL=b.dataset.m;ui()});
  $$("[data-cm]").forEach(b=>b.onclick=()=>claimMain(b.dataset.cm,+b.dataset.ci));$$("[data-au]").forEach(b=>b.onclick=()=>{const s=qSel(b.dataset.au);const f=autoFor(s);close();if(f)setTimeout(()=>runAuto(f),200);else toast("เควสนี้ต้องทำเอง")});$$("[data-dq]").forEach(b=>b.onclick=()=>claimDaily(b.dataset.dq));$$("[data-nv]").forEach(b=>b.onclick=()=>{const s=qSel(b.dataset.nv);const t=s&&window.navTargetFor?window.navTargetFor(s.k||"",s.f?String(s.f):"",s.card!=null):null;close();if(t)setTimeout(()=>window.navStart(t),200);else toast("เควสนี้ไม่มีจุดหมายให้นำทาง")});
@@ -8966,7 +8967,7 @@ function autoFor(s){if(!s)return null;const k=s.k||"",ft=s.f?String(s.f):"";if(w
  if(k==="rent"||/S\.pr/.test(ft))return()=>goSpot(SP[7]);
  if(k==="fish")return()=>fshAuto();
  if(k==="fishsale")return()=>goSpot(BSP.fmkt);
- if(k==="r_bts"||k==="r_yel"||k==="r_xf"||k==="dl"||k==="ystn"||s.card!=null||/rail\(\)/.test(ft))return()=>btsAuto();
+ if(window.RAILAUTO&&{r_bts:1,r_yel:1,r_xf:1,ystn:1}[k])return()=>RAILAUTO.start({r_bts:"t1",r_yel:"t2",r_xf:"t5",ystn:"ds"}[k]);if(k==="r_bts"||k==="r_yel"||k==="r_xf"||k==="dl"||k==="ystn"||s.card!=null||/rail\(\)/.test(ft))return()=>btsAuto();
  if(/bizN/.test(ft))return()=>{try{lifeOpen()}catch(e){}};if(k==="sub")return()=>goSpot(SP.find(x=>x.sub));
  if(/vis\.city/.test(ft))return()=>GOMAP("city",CSP.taxi,()=>{});if(k==="mapchg"||/vis\./.test(ft))return()=>{const w=SP.find(x=>x.warp&&x.el&&x.el.style.display!=="none");if(w)goSpot(w);else toast("เดินไปที่ประตูวาปเพื่อเดินทางไปแผนที่อื่น")};
  return null}
@@ -9084,11 +9085,12 @@ const WK=[
  {id:"w1",t:"เก็บเกี่ยวประจำสัปดาห์",d:"เก็บเกี่ยวผัก 60 ครั้ง ภายในสัปดาห์นี้",k:"harv",n:60,r:600},
  {id:"w2",t:"นักส่งของประจำสัปดาห์",d:"ทำงานขับรถส่งของ 10 ครั้ง",k:"jobs",n:10,r:900},
  {id:"w3",t:"พ่อค้าประจำสัปดาห์",d:"ขายผลผลิต 40 หน่วย",k:"sold",n:40,r:600}];
+const lines=()=>{const o={},l=L(),dd=D();for(const k in l.dl)if(+k>dd-7&&+k<=dd){const e=l.dl[k];if(e.b)o.b=1;if(e.y)o.y=1;if(e.s)o.s=1}return o};
 const RAIL=[
  {id:"t1",t:"สาย BTS: นั่ง 1 ครั้ง",k:"r_bts",n:1,r:300},
  {id:"t2",t:"สายสีเหลือง: นั่ง 1 ครั้ง",k:"r_yel",n:1,r:350},
  {id:"t3",t:"รถไฟใต้ดินท่าน้ำ–เยาวราช: นั่ง 1 ครั้ง",k:"sub",n:1,r:400},
- {id:"t4",t:"พิชิต 3 สายในวันเดียว",d:"ใช้ BTS สายสีเหลือง และรถไฟใต้ดิน ให้ครบภายในวันเดียวกัน",f:()=>{const d=L().dl[D()]||{};return(d.b&&d.y&&d.s)?1:0},n:1,r:800,abs:1},
+ {id:"t4",t:"พิชิต 3 สายใน 7 วัน",d:"ใช้ BTS สายสีเหลือง และรถไฟใต้ดิน ให้ครบภายใน 7 วันในเกม",f:()=>{const d=lines();return(d.b&&d.y&&d.s)?1:0},n:1,r:800,abs:1},
  {id:"t5",t:"นักเปลี่ยนสาย",d:"เปลี่ยนสาย BTS ⇄ สายสีเหลือง 1 ครั้ง",k:"r_xf",n:1,r:500},
  {id:"t6",t:"นักสำรวจสถานี",d:"ไปให้ถึงสถานีที่ไม่ซ้ำกัน 5 สถานี (BTS+สายสีเหลือง)",f:()=>Object.keys(L().stn).length>=5?1:0,n:1,r:600,abs:1},
  {id:"t7",t:"ส่งพัสดุด้วยระบบขนส่งสาธารณะ",d:"รับพัสดุแล้วนั่งรถไฟฟ้าไปส่งที่สถานีปลายทาง 1 ครั้ง",f:()=>Math.min(1,L().pd),n:1,r:1200,abs:1}];
@@ -9127,7 +9129,7 @@ function claimNpc(id){const l=L();let n=null,m=null;MAPS.forEach(mm=>{(NPC[mm]||
  if(prog({k:n.k,n:n.c},id)<n.c)return;l.cl[id]=1;pay(n.r,"ภารกิจของ"+n.n.split(" ")[0]);addRep(m,id.endsWith("p")?15:10);render()}
 function claimChain(){const l=L(),c=CHAIN[l.chain];if(!c)return;if(prog(c,"ch"+l.chain)<c.n)return;pay(c.r,"เควสต่อเนื่อง: "+c.t);l.chain++;if(l.chain>=CHAIN.length){pay(CHAIN_BONUS,"โบนัสพิเศษ: เควสต่อเนื่องครบทุกขั้น");addRep(curMap(),30)}else l.b["ch"+l.chain]=C(CHAIN[l.chain].k);render()}
 function claimWk(id){const l=L(),q=WK.find(x=>x.id===id);if(!q||l.wkc[id]||l.wkEver[id])return;const p=Math.min(q.n,C(q.k)-(l.wkb[id]||0));if(p<q.n)return;l.wkc[id]=1;l.wkEver[id]=1;pay(q.r,"เควสรายสัปดาห์: "+q.t);addRep(curMap(),10);render()}
-function claimRail(id){const l=L(),q=RAIL.find(x=>x.id===id);if(!q||l.cl[id])return;if(prog(q,id)<q.n)return;l.cl[id]=1;pay(q.r,"เควสรถไฟฟ้า: "+q.t);addRep("city",10);render()}
+function claimRail(id){const l=L(),q=RAIL.find(x=>x.id===id);if(!q||l.cl[id])return;if(prog(q,id)<q.n)return;l.cl[id]=1;window.RAILAUTO&&RAILAUTO.fin(id);pay(q.r,"เควสรถไฟฟ้า: "+q.t);addRep("city",10);render()}
 /* ---------- timed (random / event) ---------- */
 const RCAP=1,ECAP=1;let offer=null,lastOffer=0;
 function mkAct(sys,tpl){const l=L();const a={uid:Date.now()+""+Math.random(),sys:sys,t:tpl.t,d:tpl.d,k:tpl.k,n:tpl.n,r:tpl.r,b:C(tpl.k),exp:Date.now()+tpl.sec*1000,sec:tpl.sec};l.act.push(a);return a}
@@ -9146,14 +9148,15 @@ function tickAct(){const l=L(),now=Date.now();
  if(offer&&now>offer.exp){offer=null;showOffer()}
  if(now>nextEv){nextEv=now+(150+Math.random()*120)*1000;rollEvent()}}
 /* ---------- rail: stations, parcels, daily lines ---------- */
-let lastMapSeen=null,lastRides={b:0,y:0,s:0},lastDeck=-1,lastDay=null;
+let lastMapSeen=null,lastRides=null,lastPar=null,lastDeck=-1,lastDay=null;
 function railTick(){const l=L(),d=window.ONDECK;
- if(d!=null&&d>=0&&d!==lastDeck){if(ALLST.includes(d)&&!l.stn[d])l.stn[d]=1;
-  const P=l.pcl;if(P&&d===P.to&&C("r_bts")+C("r_yel")>P.rb){l.pcl=null;l.pd++;pay(150,"ส่งพัสดุถึงสถานี"+stName(d)+"สำเร็จ");addRep("city",5);render()}}
+ if(d!=null&&d>=0){if(ALLST.includes(d)&&!l.stn[d])l.stn[d]=1;
+  const P=l.pcl;if(P&&d===P.to&&C("r_bts")+C("r_yel")>P.rb){l.pcl=null;l.pd++;window.QC&&QC("dl");pay(150,"ส่งพัสดุถึงสถานี"+stName(d)+"สำเร็จ");addRep("city",5);render()}}
  lastDeck=d==null?-1:d;
- const rb=C("r_bts"),ry=C("r_yel"),rs=C("sub"),dd=D(),e=l.dl[dd]=l.dl[dd]||{};
+ const rb=C("r_bts"),ry=C("r_yel"),rs=C("sub"),dd=D(),e=l.dl[dd]=l.dl[dd]||{};if(!lastRides)lastRides={b:rb,y:ry,s:rs};
+ {const n=C("r_dl")+C("cl_dl");if(lastPar!=null&&n>lastPar&&!l.cl.t7&&l.pd<1){l.pd++;l.pcl=null;render()}lastPar=n}
  if(rb>lastRides.b)e.b=1;if(ry>lastRides.y)e.y=1;if(rs>lastRides.s)e.s=1;lastRides={b:rb,y:ry,s:rs};
- Object.keys(l.dl).forEach(k=>{if(+k<dd-1)delete l.dl[k]})}
+ Object.keys(l.dl).forEach(k=>{if(+k<dd-6)delete l.dl[k]})}
 function takeParcel(){const l=L();if(l.pcl||l.cl.t7)return;if(!window.INCITY)return toast("รับพัสดุได้เฉพาะในแผนที่เมือง");
  const cur=(window.ONDECK!=null&&window.ONDECK>=0)?window.ONDECK:-1,opts=ALLST.filter(x=>x!==cur);const to=opts[Math.floor(Math.random()*opts.length)];
  l.pcl={to:to,rb:C("r_bts")+C("r_yel")};toast("รับพัสดุแล้ว! นั่งรถไฟฟ้าไปส่งที่ "+stName(to));render()}
@@ -9162,7 +9165,7 @@ function dayTick(){const dd=D();if(lastDay==null){lastDay=dd;return}if(dd!==last
 /* ---------- required set / reset ---------- */
 function reqList(){const l=L(),a=[];MAPS.forEach(m=>(NPC[m]||[]).forEach(n=>a.push(!!l.cl[n.id])));a.push(l.chain>=CHAIN.length);WK.forEach(q=>a.push(!!l.wkEver[q.id]));RAIL.forEach(q=>a.push(!!l.cl[q.id]));a.push(!!l.cl.cha);a.push(!!l.cl.chb);return a}
 window.lifeDone=function(){try{return reqList().every(x=>x)}catch(e){return false}};
-window.lifeReset=function(){const l=L();l.cl={};l.rn=0;l.en=0;l.wkEver={};l.chain=0;l.pd=0;l.pcl=null;l.b={};l.stnB=null;l.wkc={};weekCheck();l.stn={};ensureBases();toast("ระบบชีวิตเมือง (ชาวบ้าน เควสต่อเนื่อง รายสัปดาห์ รถไฟฟ้า) รีเซ็ตเป็นชุดใหม่ ชื่อเสียงยังอยู่ครบ")};
+window.lifeReset=function(){const l=L();l.cl={};l.rn=0;l.en=0;l.wkEver={};l.chain=0;l.pd=0;l.pcl=null;l.b={};l.stnB=null;l.wkc={};weekCheck();l.stn={};l.dl={};ensureBases();toast("ระบบชีวิตเมือง (ชาวบ้าน เควสต่อเนื่อง รายสัปดาห์ รถไฟฟ้า) รีเซ็ตเป็นชุดใหม่ ชื่อเสียงยังอยู่ครบ")};
 
 /* ---------- police chase quest (independent of wanted stars) ---------- */
 const GATE=()=>{try{if(window.INNORTH)return NSP.nwarp;if(window.INBEACH)return BSP.bwarp;if(window.INCITY)return CSP.ngate;return VGS}catch(e){return null}};
@@ -9242,7 +9245,7 @@ const btn=document.createElement("div");btn.id="lifebtn";btn.setAttribute("aria-
 const box=document.createElement("div");box.id="lifebk";document.body.appendChild(box);
 btn.onclick=()=>{box.classList.add("on");render()};
 box.onclick=e=>{if(e.target===box){box.classList.remove("on");return}const a=e.target.dataset&&e.target.dataset.a;if(!a)return;const v=e.target.dataset.v;
- if(a==="x")box.classList.remove("on");else if(a==="npc")claimNpc(v);else if(a==="cha"){box.classList.remove("on");chaseStart("a")}else if(a==="chb"){box.classList.remove("on");chaseStart("b")}else if(a==="lb"){const p=v.split(":");lbuy(p[0],+p[1])}else if(a==="ch")claimChain();else if(a==="wk")claimWk(v);else if(a==="rl")claimRail(v);else if(a==="pc")takeParcel();else if(a==="au"){const f=autoFn(v);if(f){box.classList.remove("on");try{f()}catch(err){toast("ทำอัตโนมัติไม่ได้ในตอนนี้ ลองเดินไปเอง")}}}else if(a==="aurail"){box.classList.remove("on");try{btsAuto()}catch(err){toast("ทำอัตโนมัติไม่ได้ในตอนนี้")}}else if(a==="nv"){box.classList.remove("on");try{window.navStart(window.navTargetFor(v,""))}catch(err){toast("เปิด Navigator ไม่ได้ในตอนนี้")}}else if(a==="oy")acceptOffer();else if(a==="on"){offer=null;showOffer();render()}};
+ if(a==="x")box.classList.remove("on");else if(a==="npc")claimNpc(v);else if(a==="cha"){box.classList.remove("on");chaseStart("a")}else if(a==="chb"){box.classList.remove("on");chaseStart("b")}else if(a==="lb"){const p=v.split(":");lbuy(p[0],+p[1])}else if(a==="ch")claimChain();else if(a==="wk")claimWk(v);else if(a==="rl")claimRail(v);else if(a==="pc")takeParcel();else if(a==="au"){const f=autoFn(v);if(f){box.classList.remove("on");try{f()}catch(err){toast("ทำอัตโนมัติไม่ได้ในตอนนี้ ลองเดินไปเอง")}}}else if(a==="aurail"){box.classList.remove("on");try{RAILAUTO.start(v)}catch(err){toast("ทำอัตโนมัติไม่ได้ในตอนนี้")}}else if(a==="nv"){box.classList.remove("on");try{window.navStart(window.navTargetFor(v,""))}catch(err){toast("เปิด Navigator ไม่ได้ในตอนนี้")}}else if(a==="oy")acceptOffer();else if(a==="on"){offer=null;showOffer();render()}};
 document.addEventListener("click",e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a||e.target.closest("#lifebk"))return;if(a==="oy")acceptOffer();else if(a==="on"){offer=null;showOffer()}});
 function autoFn(k){if(!k)return null;
  if(k==="taxi")return()=>jobQuick("car");
@@ -9281,9 +9284,9 @@ function render(){const l=L();if(!box.classList.contains("on")){badge();return}
  WK.forEach(q=>{if(l.wkEver[q.id])return;const p=Math.min(q.n,C(q.k)-(l.wkb[q.id]||0)),cl=l.wkc[q.id];h+="<div class='cd'><b>"+q.t+"</b><div>"+q.d+" · $"+fm(q.r)+"</div>"+bar(p,q.n)+"<div class='mut'>"+p+"/"+q.n+(l.wkEver[q.id]?" · เคยรับแล้ว":"")+"</div>"+(cl?"<div class='mut'>รับแล้วในสัปดาห์นี้</div>":"<button data-a='wk' data-v='"+q.id+"' "+(p>=q.n?"":"disabled")+">รับรางวัล</button>")+aub(q.k)+"</div>"});
  // rail
  h+="<h4>รถไฟฟ้า 3 สาย</h4>";if(!vis.city)h+="<div class='mut'>เดินทางไปแผนที่เมืองก่อนจึงจะใช้รถไฟฟ้าได้</div>";
- RAIL.forEach(q=>{const p=prog(q,q.id),cl=l.cl[q.id];h+="<div class='cd'><b>"+q.t+"</b>"+(q.d?"<div>"+q.d+"</div>":"")+"<div>รางวัล $"+fm(q.r)+"</div>"+bar(p,q.n)+"<div class='mut'>"+p+"/"+q.n+"</div>"+(cl?"<div class='mut'>สำเร็จแล้ว</div>":"<button data-a='rl' data-v='"+q.id+"' "+(p>=q.n?"":"disabled")+">รับรางวัล</button>")+(q.id==="t7"&&!cl?parcelUi():"")+(!cl&&!autoFn(q.k)?"<button class='g' data-a='aurail'>พาไปสถานี (อัตโนมัติ)</button>"+nvb("rail"):!cl?aub(q.k):"")+"</div>"});
+ RAIL.forEach(q=>{const cl=l.cl[q.id],p=cl?q.n:prog(q,q.id);h+="<div class='cd'><b>"+q.t+"</b>"+(q.d?"<div>"+q.d+"</div>":"")+"<div>รางวัล $"+fm(q.r)+"</div>"+bar(p,q.n)+"<div class='mut'>"+p+"/"+q.n+"</div>"+(cl?"<div class='mut'>สำเร็จแล้ว</div>":"<button data-a='rl' data-v='"+q.id+"' "+(p>=q.n?"":"disabled")+">รับรางวัล</button>")+(q.id==="t7"&&!cl?parcelUi():"")+(!cl&&q.k!=="sub"?"<button class='g' data-a='aurail' data-v='"+q.id+"'>ทำให้จบ (อัตโนมัติ)</button>"+nvb(q.k||"rail"):!cl?aub(q.k):"")+"</div>"});
  h+="<div class='mut'>สถานีที่เคยไป "+Object.keys(l.stn).length+"/"+ALLST.length+" สถานี</div></div>";
- const o=box.querySelector('.pn'),sc=o?o.scrollTop:0;box.innerHTML=h;const o2=box.querySelector('.pn');if(o2)o2.scrollTop=sc;badge()}
+ const o=box.querySelector('.pn'),sc=o?o.scrollTop:0;if(box.__h===h&&o){badge();return}box.__h=h;box.innerHTML=h;const o2=box.querySelector('.pn');if(o2)o2.scrollTop=sc;badge()}
 function bizHtml(){let h="<h4>ธุรกิจและการลงทุนของฉัน</h4>",tot=0,any=0;const Y=window.YWD,wc="<div class='mut'>";
  try{(S.biz||[]).forEach(b=>{const t=Y&&Y.BZ[b.k];if(!t)return;any=1;const val=(b.inv||0)*.7;tot+=val;h+="<div class='cd'><b>"+t.n+"</b> (เยาวราช · ระดับ "+(b.lv||1)+")<div class='mut'>ลงทุน $"+fm(b.inv||0)+" · มูลค่าขายต่อ $"+fm(val)+"</div><div class='mut'>กำไรล่าสุด $"+fm(b.last||0)+"/วัน · กำไรสะสม $"+fm(b.tot||0)+"</div></div>"})}catch(e){}
  try{(S.lbiz||[]).forEach(o=>{const d=LB[o.m]&&LB[o.m][o.i];if(!d)return;any=1;tot+=d.c;h+="<div class='cd'><b>"+d.n+"</b> ("+MN[o.m]+")<div class='mut'>ลงทุน $"+fm(d.c)+" · กำไรเฉลี่ย $"+fm(d.pf)+"/วัน · กำไรสะสม $"+fm(o.tot||0)+"</div></div>"})}catch(e){}
@@ -9299,7 +9302,7 @@ function lbHtml(cm){let h="<h4>ธุรกิจท้องถิ่น ("+MN[
  LB[cm].forEach((d,i)=>{const own=(S.lbiz||[]).find(b=>b.m===cm&&b.i===i),lock=lvl(cm)<d.lv;h+="<div class='cd'><b>"+d.n+"</b><div>ลงทุน $"+fm(d.c)+" · กำไรเฉลี่ย $"+fm(d.pf)+"/วัน เข้ากระเป๋าทุกเช้า</div>"+(own?"<div class='mut'>เปิดแล้ว · กำไรสะสม $"+fm(own.tot||0)+"</div>":lock?"<div class='mut'>ปลดล็อกเมื่อชื่อเสียงระดับ \""+REPN[d.lv]+"\"</div>":"<button data-a='lb' data-v='"+cm+":"+i+"' "+(S.money>=d.c?"":"disabled")+">เปิดร้าน</button>")+"</div>"});return h}
 function npcCard(n,m,prem){const l=L(),done=l.cl[n.id],p=prog({k:n.k,n:n.c},n.id),ln=done?n.lines[2]||n.lines[0]:(p>0&&n.lines[1])?n.lines[1]:n.lines[0];
  return"<div class='cd'><b>"+n.n+(prem?" (ภารกิจพิเศษ)":"")+"</b><div class='ln'>\""+ln+"\"</div><div>รางวัล $"+fm(n.r)+" + ชื่อเสียง</div>"+(done?"<div class='mut'>สำเร็จแล้ว</div>":bar(p,n.c)+"<div class='mut'>"+p+"/"+n.c+"</div><button data-a='npc' data-v='"+n.id+"' "+(p>=n.c?"":"disabled")+">ส่งมอบ/รับรางวัล</button>"+aub(n.k))+"</div>"}
-function parcelUi(){const l=L();if(l.pcl)return"<div class='mut'>พัสดุในมือ: ส่งที่ "+stName(l.pcl.to)+" (นั่งรถไฟฟ้าไปให้ถึงสถานีนั้น) · ส่งแล้ว "+Math.min(1,l.pd)+"/1</div>";if(l.pd>=1)return"<div class='mut'>ส่งแล้ว 1/1 ทำครบแล้ว</div>";return"<div class='mut'>ส่งแล้ว "+l.pd+"/1</div><button data-a='pc'>รับพัสดุ (ต้องอยู่ในเมือง)</button>"}
+function parcelUi(){const l=L();if(l.pcl)return"<div class='mut'>พัสดุในมือ: ส่งที่ "+stName(l.pcl.to)+" (นั่งรถไฟฟ้าไปให้ถึงสถานีนั้น) · ส่งแล้ว "+Math.min(1,l.pd)+"/1</div>";if(l.pd>=1)return"<div class='mut'>ส่งแล้ว 1/1 ทำครบแล้ว</div>";return"<div class='mut'>ส่งแล้ว "+l.pd+"/1</div><button data-a='pc'>รับพัสดุเอง (ต้องอยู่ในเมือง)</button>"}
 function badge(){const l=L();let n=0,pw=0;try{MAPS.forEach(m=>{if(!(S.qm&&S.qm.vis&&S.qm.vis[m]))return;(NPC[m]||[]).forEach(x=>{if(l.cl[x.id])return;const p=prog({k:x.k,n:x.c},x.id);if(p>0&&p<x.c)pw++})});const c0=CHAIN[l.chain];if(c0){const p=prog(c0,"ch"+l.chain);if(p>0&&p<c0.n)pw++}WK.forEach(q=>{if(l.wkEver[q.id]||l.wkc[q.id])return;const p=Math.min(q.n,C(q.k)-(l.wkb[q.id]||0));if(p>0&&p<q.n)pw++});(l.act||[]).forEach(a=>{const p=Math.min(a.n,C(a.k)-a.b);if(p<a.n)pw++});MAPS.forEach(m=>(NPC[m]||[]).forEach(x=>{if(!l.cl[x.id]&&(S.qm&&S.qm.vis&&S.qm.vis[m])&&prog({k:x.k,n:x.c},x.id)>=x.c)n++}));const c=CHAIN[l.chain];if(c&&prog(c,"ch"+l.chain)>=c.n)n++;WK.forEach(q=>{if(!l.wkEver[q.id]&&!l.wkc[q.id]&&C(q.k)-(l.wkb[q.id]||0)>=q.n)n++});RAIL.forEach(q=>{if(!l.cl[q.id]&&prog(q,q.id)>=q.n)n++});if(offer)n++}catch(e){}
  btn.classList.toggle("n",n>0);btn.classList.toggle("w",pw>0);btn.querySelector("i").textContent=n}
 /* ---------- auto claim (no need to press claim) ---------- */
@@ -9314,7 +9317,7 @@ setInterval(()=>{try{if(!S||!S.qm)return;L();ensureBases();dayTick();
  railTick();tickAct();try{autoClaimLife()}catch(e){}if(window.lifeDone()){window.lifeReset()}
  const hide=window.SUB_ON||window.INTRO||document.body.classList.contains("creating")||document.body.classList.contains("cut3");btn.style.display=hide?"none":"flex";
  if(box.classList.contains("on"))render();else badge()}catch(e){}},900);
-window.lifeOpen=()=>{box.classList.add("on");render()};
+window.lifeOpen=()=>{box.classList.add("on");render()};window.__life={L,C,ALLST,stName,lines,take:takeParcel};
 })();
 </script><script>(function(){
 if(window.__navsys)return;window.__navsys=1;
@@ -10412,8 +10415,8 @@ P.innerHTML='<div class="sth"><b>ตั้งค่า</b><button id="stx" aria-
  '<div class="sts"><div class="stt">'+ic.cam+'ปรับหน้าจอ</div><div id="stcam"></div></div>'+
  '<div class="sts"><div class="stt">'+ic.gfx+'กราฟิก</div><div class="seg" id="stg"><button data-g="hi">สูง</button><button data-g="lo">ต่ำ</button></div><small>ต่ำ = ลื่นขึ้น ประหยัดแบตเตอรี่</small><div class="str" style="margin-top:12px"><div><b>ภาพแบบใหม่</b><small>ต้นไม้ บ้าน รถ น้ำ และไฟกลางคืนแบบละเอียด มีผลเมื่อเปิดเกมใหม่</small></div><div class="sw" id="stk"><i></i></div></div></div>'+
  '<div class="sts"><div class="stt">'+ic.snd+'เสียง</div><div class="str"><div><b>เสียงดนตรี</b><small>เปิดหรือปิดดนตรีพื้นหลัง</small></div><div class="sw" id="sts"><i></i></div></div></div>';
-const vt=document.createElement("div");vt.id="vtag";vt.textContent="v97";document.body.appendChild(vt);
-P.insertAdjacentHTML("beforeend","<div style=\"text-align:center;opacity:.6;font-size:12px;margin-top:14px\">Farm Investor v97</div>");
+const vt=document.createElement("div");vt.id="vtag";vt.textContent="v99";document.body.appendChild(vt);
+P.insertAdjacentHTML("beforeend","<div style=\"text-align:center;opacity:.6;font-size:12px;margin-top:14px\">Farm Investor v99</div>");
 document.body.appendChild(P);
 const $=s=>P.querySelector(s);
 
@@ -11135,9 +11138,36 @@ ISL.folk=()=>F;
 const css=document.createElement("style");css.textContent="#railauto{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:69;display:none;align-items:center;gap:10px;background:#0f2a3cee;border:2px solid #ffd23a;border-radius:16px;color:#fff;font:700 13px system-ui,'Noto Sans Thai',sans-serif;padding:6px 7px 6px 13px;max-width:92vw}#railauto.on{display:flex}#railauto small{display:block;opacity:.85;font-size:11px}#railauto button{border:0;border-radius:10px;background:#e8453c;color:#fff;font:800 13px system-ui,sans-serif;padding:10px 14px;cursor:pointer}@media(max-width:700px){#railauto{top:calc(150px + env(safe-area-inset-top,0px))}}";document.head.appendChild(css);
 const bar=document.createElement("div");bar.id="railauto";bar.innerHTML="<div><span></span><small></small></div><button>หยุด</button>";document.body.appendChild(bar);
 let A=null;const say=t=>{bar.querySelector("small").textContent=t};
-const N={y:6,d:9},done=m=>!!__qa.csOf("city")[N[m]];
-const API=window.RAILAUTO={on:()=>!!A,stop(m){if(!A)return;A=null;bar.classList.remove("on");HR.path=[];HR.cb=null;if(m)toast(m)},
- start(m){if(typeof JB2!=="undefined"&&JB2.on)return toast("จบงานเสริมก่อน แล้วค่อยกดอัตโนมัติ");if(done(m))return toast("เควสนี้ทำครบแล้ว");try{navStop()}catch(e){}A={m,idle:9,w:0};bar.querySelector("span").textContent="อัตโนมัติ: "+__qa.MQ.city[N[m]].t;say("กำลังเริ่ม");bar.classList.add("on")}};
+const N={y:6,d:9};
+/* the smaller train quests of the city-life book and the daily list.  id: t1 ride BTS, t2 ride yellow, t4 all three lines, t5 change line, t6 five stations, t7 parcel, ds a given yellow station */
+const LF=()=>window.__life,CK={t1:"r_bts",t2:"r_yel",t5:"r_xf",ds:"ystn"},TT={t1:"นั่ง BTS 1 ครั้ง",t2:"นั่งสายสีเหลือง 1 ครั้ง",t4:"นั่งให้ครบ 3 สาย",t5:"เปลี่ยนสายรถไฟฟ้า",t6:"สำรวจ 5 สถานี",t7:"ส่งพัสดุด้วยรถไฟฟ้า",ds:"ไปสถานีที่กำหนด"};
+const fin=m=>{const l=LF().L();if(CK[m])return LF().C(CK[m])>A.c0;if(A.fin)return true;if(l.cl[m])return true;return m==="t7"?l.pd>=1:m==="t6"?Object.keys(l.stn).length>=5:m==="t4"?(f=>f.b&&f.y&&f.s)(LF().lines()):false};
+const done=m=>N[m]?!!__qa.csOf("city")[N[m]]:(A&&A.m===m?fin(m):!!(LF()&&!CK[m]&&LF().L().cl[m]));
+const SPN=i=>i<10?["bts_siam","bts_chidlom","bts_asoke"][i]:"ylw_"+(i-10);
+/* where to go now: {to:[platforms]} , {ride:"b"/"y"} = take any ride on that line , {x:1} = change line , {sub:1} */
+function goal(){const m=A.m,l=LF().L(),here=window.BTS_RIDE?(window.RIDE_LN==="y"?10:0):window.ONDECK;
+ if(m==="t1")return{ride:"b"};if(m==="t2")return{ride:"y"};if(m==="t5")return{x:1};
+ if(m==="ds"){const q=__qa.QM().dly;return{to:[10+((q&&q.stn)||0)],need:1}}
+ if(m==="t4"){const f=LF().lines();return!f.b?{ride:"b"}:!f.y?{ride:"y"}:{sub:1}}
+ if(m==="t6"){const u=LF().ALLST.filter(i=>!l.stn[i]),same=u.filter(i=>(i>=10)===(here>=10));return{to:here>=0&&same.length?same:u}}
+ if(!l.pcl){LF().take();if(!l.pcl)return null}
+ return{to:[l.pcl.to],need:LF().C("r_bts")+LF().C("r_yel")<=l.pcl.rb}}
+function lifeStep(){const g=goal();if(!g)return;const i=window.ONDECK;
+ if(window.BTS_RIDE){const y=window.RIDE_LN==="y",T=y?G3.city.bts.ytrain():G3.city.bts.train(),here=T.dk+(y?10:0);let ok,t;
+  if(g.ride){ok=T.dk>=0&&here!==A.from;t="ลงที่สถานีถัดไป"}
+  else if(g.x||g.sub){const X=g.sub?null:(y?[0,3]:[0,2]);ok=T.dk>=0&&(!X||X.includes(T.dk));t=g.sub?"ลงที่สถานีถัดไป":"ลงที่สยามหรืออโศก"}
+  else{const L=g.to.filter(k=>(k>=10)===y).map(k=>k%10);const X=L.length?L:(y?[0,3]:[0,2]);if(g.need&&X.length===1&&X[0]+(y?10:0)===A.from){ok=T.dk>=0&&here!==A.from;t="นั่งไปก่อนแล้วย้อนกลับมาส่ง"}else{ok=X.includes(T.dk);t="ลงที่สถานี"+X.map(k=>(y?YN:BN)[k]).join(" หรือ ")}}
+  say(t);if(ok&&T.left>1){btsAlight();A.w=Date.now()+1800}return}
+ if(i>=0){const y=i>=10;
+  if(g.sub){say("ลงจากสถานี ไปรถไฟใต้ดิน");btsDescend();A.w=Date.now()+1800;return}
+  let sw=false;if(g.ride)sw=(g.ride==="y")!==y;else if(g.x)sw=true;else if(!g.to.some(k=>(k>=10)===y))sw=true;
+  if(sw&&[0,2,10,13].includes(i)){say("กำลังเปลี่ยนสาย");btsXfer();A.w=Date.now()+2000;return}
+  const T=y?G3.city.bts.ytrain():G3.city.bts.train(),k=y?i-10:i,e=y?G3.city.bts.yeta(k):G3.city.bts.eta(k);
+  if(T.dk===k&&T.left>1.4){A.from=i;say("ขึ้นรถไฟ");btsBoard();A.w=Date.now()+1800}else say("รอรถที่ชานชาลา"+(e>0?" อีก "+Math.ceil(e)+" วินาที":""));return}
+ if(g.sub){walk(CSP.tsub,"เดินไปรถไฟใต้ดิน ท่าน้ำ");return}
+ let st=g.ride?(g.ride==="y"?10:0):g.x?0:g.to[0]>=10?(g.need&&g.to[0]===10?11:10):(g.need&&g.to[0]===0?2:0);if(A.m==="t6"&&g.to.includes(st)===false)st=g.to[0];walk(CSP[SPN(st)],"เดินไปสถานี"+LF().stName(st))}
+const API=window.RAILAUTO={on:()=>!!A,fin(id){if(A&&A.m===id)A.fin=1},stop(m){if(!A)return;A=null;bar.classList.remove("on");HR.path=[];HR.cb=null;if(m)toast(m)},
+ start(m){if(typeof JB2!=="undefined"&&JB2.on)return toast("จบงานเสริมก่อน แล้วค่อยกดอัตโนมัติ");if(done(m))return toast("เควสนี้ทำครบแล้ว");try{navStop()}catch(e){}A={m,idle:9,w:0,from:-1,c0:CK[m]?LF().C(CK[m]):0};bar.querySelector("span").textContent="อัตโนมัติ: "+(TT[m]||__qa.MQ.city[N[m]].t);say("กำลังเริ่ม");bar.classList.add("on")}};
 bar.querySelector("button").onclick=e=>{e.stopPropagation();API.stop("หยุดอัตโนมัติแล้ว")};
 {let p=null;[G3.canvas,document.getElementById("map")].forEach(el=>el&&el.addEventListener("pointerdown",e=>{p=[e.clientX,e.clientY,Date.now()]},true));addEventListener("pointerup",e=>{if(A&&p&&Date.now()-p[2]<350&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<9&&!window.BTS_RIDE&&!isOpen())API.stop("หยุดอัตโนมัติแล้ว");p=null},true);document.addEventListener("pointerdown",e=>{if(A&&e.target.closest&&e.target.closest("#wjoy"))API.stop("หยุดอัตโนมัติแล้ว")},true)}
 const YN=["สยาม","ท่าน้ำ","เทอร์มินอลทเวนตี้ไฟว์","อโศก","สวนลุมพินี","ตลาดหุ้น"],BN=["สยาม","ชิดลม","อโศก"];
@@ -11146,7 +11176,8 @@ function walk(sp,t){say(t);if(HR.path.length){A.idle=0;return}if(++A.idle>5){A.i
 function exits(y,b){if(A.m==="y")return y?null:[0,2];return b.cp?(y?[5]:[0,2]):(y?[0,3]:[1])}
 setInterval(()=>{if(!A)return;try{if(done(A.m)){const m=A.m;if(window.BTS_RIDE){const y=window.RIDE_LN==="y",T=y?G3.city.bts.ytrain():G3.city.bts.train();say("เควสสำเร็จแล้ว จะลงที่สถานีถัดไป");if(T.dk>=0&&T.left>1){btsAlight();API.stop("ทำเควสอัตโนมัติเสร็จแล้ว")}return}API.stop("ทำเควสอัตโนมัติเสร็จแล้ว");return}
  if(isOpen()||window.QBK_ON||window.HM_ON||window.INTRO||warpBusy||(typeof FM!=="undefined"&&FM.on)||MK.on||A.w>Date.now())return;const b=BT();
- if(!window.INCITY){walk(CSP.ylw_0,"กำลังเดินทางไปเมือง");return}
+ if(!window.INCITY&&!(A.m==="t4"&&window.INYW)){walk(CSP.ylw_0,"กำลังเดินทางไปเมือง");return}
+ if(!N[A.m]){lifeStep();return}
  if(window.BTS_RIDE){const y=window.RIDE_LN==="y",T=y?G3.city.bts.ytrain():G3.city.bts.train(),X=exits(y,b);
   if(!X){say("ผ่านแล้ว "+window.ymq()+"/6 สถานี นั่งต่อให้ครบ");return}
   say("ลงที่สถานี"+X.map(i=>(y?YN:BN)[i]).join(" หรือ "));if(X.includes(T.dk)&&T.left>1){btsAlight();A.w=Date.now()+1800}return}
@@ -11166,8 +11197,8 @@ const FI=()=>window.__BT&&__BT.FI;let hk=0;
 function hook(){const K=window.__petKit;if(hk||!K)return;hk=1;const f0=K.isFree;K.isFree=function(x,z){const F=FI();if(!F||!F.on||!F.O)return f0.apply(this,arguments);return!fblk(Math.floor((x-F.O[0])/F.T),Math.floor((z-F.O[1])/F.T))}}
 function near(){const p=window.__petO,F=FI();if(!p)return;let x=__B.Mt.position.x,z=__B.Mt.position.z;if(F&&F.on&&F.O){x=F.O[0]+FM.H.x*F.T+1.4;z=F.O[1]+FM.H.y*F.T+.9}else{x+=1.4;z+=1.4}p.pos.set(x,0,z);p.g.position.copy(p.pos)}
 const e0=window.enterFarm,x0=window.exitFarm;window.enterFarm=function(){hook();const r=e0.apply(this,arguments);near();return r};window.exitFarm=function(){const r=x0.apply(this,arguments);setTimeout(near,60);return r};
-const s=document.createElement("style");s.textContent="body.infarm #stgear{right:calc(10px + env(safe-area-inset-right,0px))!important;top:calc(196px + env(safe-area-inset-top,0px))!important}body.infarm #ridebtn{bottom:calc(200px + env(safe-area-inset-bottom,0px))}body.inmk #stgear{right:calc(10px + env(safe-area-inset-right,0px))!important;top:calc(66px + env(safe-area-inset-top,0px))!important}body.dlgon #lifeoffer{visibility:hidden!important}body.inmk #drvbox,body.inqb #btsui,body.inqb #wjoy,body.inqb #bjoy{display:none!important}";document.head.appendChild(s);
-setInterval(()=>{const c=document.body.classList;c.toggle("infarm",!!FM.on);c.toggle("inqb",!!window.QBK_ON);c.toggle("dlgon",!!(window.QBK_ON||window.NPCD_ON||QBS.on))},200);
+const s=document.createElement("style");s.textContent="body.infarm #stgear{right:calc(10px + env(safe-area-inset-right,0px))!important;top:calc(196px + env(safe-area-inset-top,0px))!important}body.infarm #ridebtn{bottom:calc(200px + env(safe-area-inset-bottom,0px))}body.inmk #stgear{right:calc(10px + env(safe-area-inset-right,0px))!important;top:calc(66px + env(safe-area-inset-top,0px))!important}body.dlgon #lifeoffer,body.inlife #lifeoffer{visibility:hidden!important}body.inmk #drvbox,body.inqb #btsui,body.inqb #wjoy,body.inqb #bjoy,body.inlife #btsui,body.inlife #wjoy,body.inlife #bjoy{display:none!important}";document.head.appendChild(s);
+setInterval(()=>{const c=document.body.classList;c.toggle("infarm",!!FM.on);c.toggle("inqb",!!window.QBK_ON);{const q=document.getElementById("lifebk");c.toggle("inlife",!!q&&q.classList.contains("on"))}c.toggle("dlgon",!!(window.QBK_ON||window.NPCD_ON||QBS.on))},200);
 })();
 /* ===== go to another map by itself, then do something there ===== */
 (function(){let P=null;const NM={city:"เมือง",north:"เมืองเหนือ",beach:"ชายหาด"},cur=()=>window.INISLE?"isle":window.INISLE?"isle":window.INYW?"yw":window.INCITY?"city":window.INNORTH?"north":window.INBEACH?"beach":"village";
