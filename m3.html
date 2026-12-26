@@ -229,7 +229,7 @@ if(document.body)boot();else document.addEventListener("DOMContentLoaded",boot);
 const P2={};
 function drawIcon(ctx,name,x,y,size){ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.lineJoin="round";ctx.lineCap="round";for(const s of shapes(name)){const p=P2[name+s[0]]||(P2[name+s[0]]=new Path2D(s[0]));if(s[1]!==N){ctx.fillStyle=s[1];ctx.fill(p)}if(s[2]){ctx.strokeStyle=s[2];ctx.lineWidth=s[3]||2;ctx.stroke(p)}else{ctx.strokeStyle=OUT;ctx.lineWidth=1.3;ctx.stroke(p)}}ctx.restore()}
 const ft=CanvasRenderingContext2D.prototype.fillText;
-CanvasRenderingContext2D.prototype.fillText=function(t,x,y,mw){t=String(t);if(!RXT.test(t))return ft.call(this,t,x,y,mw);
+CanvasRenderingContext2D.prototype.fillText=function(t,x,y,mw){t=String(t);if(!RXT.test(t))return mw===undefined?ft.call(this,t,x,y):ft.call(this,t,x,y,mw);
  const mm=this.font.match(/(\d+(?:\.\d+)?)px/),size=mm?+mm[1]:16,parts=[];let last=0,m;RX.lastIndex=0;while((m=RX.exec(t))){if(m.index>last)parts.push({t:t.slice(last,m.index)});parts.push({i:nameOf(m[0])});last=m.index+m[0].length}if(last<t.length)parts.push({t:t.slice(last)});
  const al=this.textAlign,bl=this.textBaseline;this.textAlign="left";let tot=0;for(const p of parts){p.w=p.i?size*1.12:this.measureText(p.t).width;tot+=p.w}
  let cx=al==="center"?x-tot/2:(al==="right"||al==="end")?x-tot:x;const top=bl==="middle"?y-size*.55:(bl==="top"||bl==="hanging")?y:(bl==="bottom"||bl==="ideographic")?y-size*1.1:y-size*.9;
@@ -10548,8 +10548,8 @@ P.innerHTML='<div class="sth"><b>ตั้งค่า</b><button id="stx" aria-
  '<div class="sts"><div class="stt">'+ic.cam+'ปรับหน้าจอ</div><div class="seg" id="stv"><button data-v="new">'+ic.vn+'<span>แบบใหม่</span><small>กล้องต่ำ เห็นท้องฟ้า</small></button><button data-v="old">'+ic.vo+'<span>แบบเก่า</span><small>มองจากมุมสูง</small></button></div><div id="stcam" style="margin-top:12px"></div></div>'+
  '<div class="sts"><div class="stt">'+ic.gfx+'กราฟิก</div><div class="seg" id="stg"><button data-g="hi">สูง</button><button data-g="lo">ต่ำ</button></div><small>ต่ำ = ลื่นขึ้น ประหยัดแบตเตอรี่</small><div class="str" style="margin-top:12px"><div><b>ภาพแบบใหม่</b><small>ต้นไม้ บ้าน รถ น้ำ และไฟกลางคืนแบบละเอียด มีผลเมื่อเปิดเกมใหม่</small></div><div class="sw" id="stk"><i></i></div></div></div>'+
  '<div class="sts"><div class="stt">'+ic.snd+'เสียง</div><div class="str"><div><b>เสียงดนตรี</b><small>เปิดหรือปิดดนตรีพื้นหลัง</small></div><div class="sw" id="sts"><i></i></div></div></div>';
-const vt=document.createElement("div");vt.id="vtag";vt.textContent="v105";document.body.appendChild(vt);
-P.insertAdjacentHTML("beforeend","<div style=\"text-align:center;opacity:.6;font-size:12px;margin-top:14px\">Farm Investor v105</div>");
+const vt=document.createElement("div");vt.id="vtag";vt.textContent="v106";document.body.appendChild(vt);
+P.insertAdjacentHTML("beforeend","<div style=\"text-align:center;opacity:.6;font-size:12px;margin-top:14px\">Farm Investor v106</div>");
 document.body.appendChild(P);
 const $=s=>P.querySelector(s);
 
@@ -12333,10 +12333,12 @@ const marks={L:arrow(1,"#12b76a"),R:arrow(0,"#ef3e4a"),J:arrow(2,"#7b3fa0")};
 /* the news board */
 const bc=document.createElement("canvas");bc.width=1024;bc.height=600;const bt=new T.CanvasTexture(bc);bt.colorSpace=T.SRGBColorSpace;bt.anisotropy=4;
 const board=new T.Group(),bm=new T.Mesh(new T.PlaneGeometry(4,2.34375),new T.MeshBasicMaterial({map:bt,transparent:true,fog:false,toneMapped:false,depthTest:false,depthWrite:false}));bm.renderOrder=50;board.add(bm);board.visible=false;cam.add(board);
+/* centre text by measuring it: iPhones have been seen to ignore textAlign here */
+const mid=(c,t,x,y)=>{c.textAlign="left";c.fillText(t,x-c.measureText(t).width/2,y)};
 /* one line when it can be large, otherwise two lines split at a space or between words */
-const fit=(c,t,w,f,x,y,W,big,min,two)=>{let z=big;const set=()=>c.font=w+" "+z+"px "+f,wd=s=>c.measureText(s).width;set();while(z>min&&wd(t)>W){z-=4;set()}if(wd(t)<=W){c.fillText(t,x,y);return}
+const fit=(c,t,w,f,x,y,W,big,min,two)=>{let z=big;const set=()=>c.font=w+" "+z+"px "+f,wd=s=>c.measureText(s).width;set();while(z>min&&wd(t)>W){z-=4;set()}if(wd(t)<=W){mid(c,t,x,y);return}
  let P=[...t].map((k,i)=>k===" "?i:-1).filter(i=>i>0);if(!P.length)try{let n=0;for(const g of new Intl.Segmenter("th",{granularity:"word"}).segment(t)){n=g.index;if(n)P.push(n)}}catch(e){}z=two;set();
- if(!P.length){while(z>40&&wd(t)>W){z-=4;set()}c.fillText(t,x,y);return}let b=P[0],m=1e9;for(const p of P){const k=Math.max(wd(t.slice(0,p)),wd(t.slice(p).trim()));if(k<m){m=k;b=p}}const A=t.slice(0,b),B=t.slice(b).trim();while(z>40&&Math.max(wd(A),wd(B))>W){z-=4;set()}c.fillText(A,x,y-z*.52);c.fillText(B,x,y+z*.6)};
+ if(!P.length){while(z>40&&wd(t)>W){z-=4;set()}mid(c,t,x,y);return}let b=P[0],m=1e9;for(const p of P){const k=Math.max(wd(t.slice(0,p)),wd(t.slice(p).trim()));if(k<m){m=k;b=p}}const A=t.slice(0,b),B=t.slice(b).trim();while(z>40&&Math.max(wd(A),wd(B))>W){z-=4;set()}mid(c,A,x,y-z*.52);mid(c,B,x,y+z*.6)};
 const paint=(q,f)=>{const c=bc.getContext("2d");c.clearRect(0,0,1024,600);if(!q){bt.needsUpdate=true;return}
  for(const x of[150,874]){c.strokeStyle="#2a1636";c.lineWidth=7;c.beginPath();c.moveTo(x,0);c.lineTo(x,60);c.stroke()}
  c.fillStyle="#2a163655";c.beginPath();c.roundRect(16,56,992,536,70);c.fill();c.fillStyle="#e79b00";c.beginPath();c.roundRect(12,42,1000,532,70);c.fill();c.fillStyle="#ffc62e";c.beginPath();c.roundRect(12,34,1000,528,70);c.fill();c.fillStyle="#fff8ea";c.beginPath();c.roundRect(36,58,952,480,50);c.fill();
@@ -12346,7 +12348,7 @@ const paint=(q,f)=>{const c=bc.getContext("2d");c.clearRect(0,0,1024,600);if(!q)
  c.fillStyle="#fff";fit(c,q.s,"700",f,660,412,600,112,84,86);bt.needsUpdate=true};
 const bar=new T.Mesh(new T.PlaneGeometry(3.3,.1),new T.MeshBasicMaterial({color:0x12b76a,fog:false,toneMapped:false,depthTest:false,transparent:true}));bar.position.set(0,-1.2,.01);bar.renderOrder=51;board.add(bar);
 /* finish gate and chest */
-const gate=new T.Group();(()=>{const a=new T.Mesh(new T.TorusGeometry(4.2,.42,12,40,Math.PI),gold);gate.add(a);for(const x of[-4.2,4.2]){const p=new T.Mesh(cyl(.5,.62,5,14),gold);p.position.set(x,-2.4,0);gate.add(p)}const t=ctex(1024,256,(c)=>{c.fillStyle="#e9344a";c.beginPath();c.roundRect(4,4,1016,248,60);c.fill();c.fillStyle="#fff8ea";c.textAlign="center";c.textBaseline="middle";c.font="800 150px Kanit,Loma,sans-serif";c.fillText("เส้นชัย",512,136)});gate.userData.t=t;const s=new T.Mesh(new T.PlaneGeometry(5.6,1.4),new T.MeshBasicMaterial({map:t,transparent:true,side:2}));s.position.set(0,4.4,.5);gate.add(s);
+const gate=new T.Group();(()=>{const a=new T.Mesh(new T.TorusGeometry(4.2,.42,12,40,Math.PI),gold);gate.add(a);for(const x of[-4.2,4.2]){const p=new T.Mesh(cyl(.5,.62,5,14),gold);p.position.set(x,-2.4,0);gate.add(p)}const t=ctex(1024,256,(c)=>{c.fillStyle="#e9344a";c.beginPath();c.roundRect(4,4,1016,248,60);c.fill();c.fillStyle="#fff8ea";c.textAlign="center";c.textBaseline="middle";c.font="800 150px Kanit,Loma,sans-serif";c.textAlign="left";c.fillText("เส้นชัย",512-c.measureText("เส้นชัย").width/2,136)});gate.userData.t=t;const s=new T.Mesh(new T.PlaneGeometry(5.6,1.4),new T.MeshBasicMaterial({map:t,transparent:true,side:2}));s.position.set(0,4.4,.5);gate.add(s);
  const N=10;for(let i=0;i<N*2;i++){const q=new T.Mesh(box(.72,.05,.7),new T.MeshBasicMaterial({color:(i+(i/N|0))%2?0xffffff:0x2a1636}));q.position.set(-3.240+(i%N)*.72,-3.950,(i/N|0)*.7);gate.add(q)}})();gate.visible=false;sc.add(gate);
 /* speed streaks */
 const NS=44,streak=new T.InstancedMesh(box(.035,.035,4.5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}),NS);streak.frustumCulled=false;sc.add(streak);const sd=[...Array(NS)].map(()=>({a:Math.random()*6.283,r:5+Math.random()*9,z:Math.random()*80}));
